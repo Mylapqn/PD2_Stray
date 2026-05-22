@@ -2,16 +2,14 @@ using UnityEngine;
 
 public class Platform : MonoBehaviour
 {
-	public LineRenderer lineRenderer;
-	// Start is called once before the first execution of Update after the MonoBehaviour is created
+	public LineRenderer LineRenderer;
+
 	void Start()
 	{
-		if (lineRenderer == null) lineRenderer = GetComponentInChildren<LineRenderer>();
+		if (LineRenderer == null)
+		{
+			LineRenderer = GetComponentInChildren<LineRenderer>();
+		}
 	}
 
-	// Update is called once per frame
-	void Update()
-	{
-
-	}
 }

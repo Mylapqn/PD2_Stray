@@ -8,16 +8,17 @@ public class PlayerInputHandler : MonoBehaviour, Controls.IPlayerActions
 	public ButtonState Interact;
 	public Vector2 MoveInput;
 	public Vector2 LookInput;
-	Controls controls;
+
+	private Controls _controls;
 
 	void Awake()
 	{
-		controls = new Controls();
-		controls.Player.SetCallbacks(this);
+		_controls = new Controls();
+		_controls.Player.SetCallbacks(this);
 	}
 
-	void OnEnable() => controls.Player.Enable();
-	void OnDisable() => controls.Player.Disable();
+	void OnEnable() => _controls.Player.Enable();
+	void OnDisable() => _controls.Player.Disable();
 
 	void LateUpdate()
 	{
@@ -36,45 +37,53 @@ public class PlayerInputHandler : MonoBehaviour, Controls.IPlayerActions
 
 	public void OnLook(InputAction.CallbackContext context)
 	{
-		if(context.phase == InputActionPhase.Performed)
+		if (context.phase == InputActionPhase.Performed)
+		{
 			LookInput = context.ReadValue<Vector2>();
-		else if(context.phase == InputActionPhase.Canceled)
+		}
+		else if (context.phase == InputActionPhase.Canceled)
+		{
 			LookInput = Vector2.zero;
+		}
 	}
 
 	public void OnMove(InputAction.CallbackContext context)
 	{
 		if (context.phase == InputActionPhase.Performed)
+		{
 			MoveInput = context.ReadValue<Vector2>();
+		}
 		else if (context.phase == InputActionPhase.Canceled)
+		{
 			MoveInput = Vector2.zero;
+		}
 	}
 
 	public struct ButtonState
 	{
-		public bool Pressed;
-		public bool Held;
-		public bool Released;
+		public bool WasPressedThisFrame;
+		public bool IsHeld;
+		public bool WasReleasedThisFrame;
 
 		public void Update(InputAction.CallbackContext ctx)
 		{
 			switch (ctx.phase)
 			{
 				case InputActionPhase.Started:
-					Pressed = true;
-					Held = true;
+					WasPressedThisFrame = true;
+					IsHeld = true;
 					break;
 				case InputActionPhase.Canceled:
-					Released = true;
-					Held = false;
+					WasReleasedThisFrame = true;
+					IsHeld = false;
 					break;
 			}
 		}
 
 		public void Flush()
 		{
-			Pressed = false;
-			Released = false;
+			WasPressedThisFrame = false;
+			WasReleasedThisFrame = false;
 		}
 	}
 }

@@ -4,17 +4,20 @@ public static class LineSegmentMath
 {
 	public struct LinePoint
 	{
-		public int index;
-		public Vector3 point;
-		public float dist;
-		public LinePoint(int index, Vector3 point, float dist)
+		public int Index;
+		public Vector3 Point;
+		public float Distance;
+		public LineRenderer Line;
+		public LinePoint(int index, Vector3 point, float dist, LineRenderer Line)
 		{
-			this.index = index;
-			this.point = point;
-			this.dist = dist;
+			this.Index = index;
+			this.Point = point;
+			this.Distance = dist;
+			this.Line = Line;
 		}
 	}
-	public static LinePoint NearestLineRendererSegment(this LineRenderer line, Vector3 position)
+
+	public static LinePoint GetNearestLineRendererSegment(this LineRenderer line, Vector3 position)
 	{
 		Vector3[] linePositions = new Vector3[line.positionCount];
 		line.GetPositions(linePositions);
@@ -22,9 +25,10 @@ public static class LineSegmentMath
 		{
 			linePositions[i] = line.transform.TransformPoint(linePositions[i]);
 		}
-		return FindNearestLineSegment(linePositions, position);
+		return FindNearestLineSegment(linePositions, position, line);
 	}
-	static Vector3 ClosestPointOnSegment(Vector3 a, Vector3 b, Vector3 p)
+
+	static Vector3 GetClosestPointOnSegment(Vector3 a, Vector3 b, Vector3 p)
 	{
 		Vector3 ab = b - a;
 		float t = Vector3.Dot(p - a, ab) / ab.sqrMagnitude;
@@ -32,7 +36,7 @@ public static class LineSegmentMath
 		return a + ab * t;
 	}
 
-	static LinePoint FindNearestLineSegment(Vector3[] points, Vector3 position)
+	static LinePoint FindNearestLineSegment(Vector3[] points, Vector3 position, LineRenderer line)
 	{
 		float bestDist = float.MaxValue;
 		int bestIndex = -1;
@@ -44,18 +48,18 @@ public static class LineSegmentMath
 			int nextIndex = (i + 1) % points.Length;
 			Vector3 b = points[nextIndex];
 
-			Vector3 closest = ClosestPointOnSegment(a, b, position);
+			Vector3 closest = GetClosestPointOnSegment(a, b, position);
 			float squareDist = (position - closest).sqrMagnitude;
 
 			if (squareDist < bestDist)
 			{
-				//bestDist = Mathf.Sqrt(squareDist);
+				// bestDist = Mathf.Sqrt(squareDist);
 				bestDist = squareDist;
 				bestIndex = i;
 				bestPoint = closest;
 			}
 		}
 
-		return new LinePoint(bestIndex, bestPoint, Mathf.Sqrt(bestDist));
+		return new LinePoint(bestIndex, bestPoint, Mathf.Sqrt(bestDist), line);
 	}
 }

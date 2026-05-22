@@ -3,63 +3,63 @@ using UnityEngine;
 
 public class UITextDisplay : MonoBehaviour
 {
+	// Public
 	public TextMeshProUGUI MainText;
-	public float charactersPerSecond;
-	public float waitAfterSeconds;
-	private string currentText;
-	private string wholeText;
-	private char[] wholeTextArray;
-	private float timeElapsed;
-	private float wholeTextTime;
-	private float charProgress;
-	private int arrayIndex;
-	private Vector3 displayPosition;
-	// Start is called once before the first execution of Update after the MonoBehaviour is created
+	public float CharactersPerSecond = 25;
+	public float WaitAfterSeconds = 3;
+
+	// Private
+	private string _currentText;
+	private char[] _wholeTextArray;
+	private float _timeElapsed;
+	private float _wholeTextTime;
+	private float _charProgress;
+	private int _arrayIndex;
+	private Vector3 _displayPosition;
+
 	void Start()
 	{
 		Hide();
 	}
 
-	// Update is called once per frame
 	void Update()
 	{
 		UpdatePosition();
-		timeElapsed += Time.deltaTime;
-		charProgress += Time.deltaTime * charactersPerSecond;
-		if (timeElapsed > wholeTextTime + waitAfterSeconds)
+		_timeElapsed += Time.deltaTime;
+		_charProgress += Time.deltaTime * CharactersPerSecond;
+		if (_timeElapsed > _wholeTextTime + WaitAfterSeconds)
 		{
 			Hide();
 			return;
 		}
-		else if (arrayIndex < wholeTextArray.Length)
+		else if (_arrayIndex < _wholeTextArray.Length)
 		{
-			while (charProgress > 1 && arrayIndex < wholeTextArray.Length)
+			while (_charProgress > 1 && _arrayIndex < _wholeTextArray.Length)
 			{
-				charProgress -= 1;
-				currentText += wholeTextArray[arrayIndex];
-				arrayIndex++;
+				_charProgress -= 1;
+				_currentText += _wholeTextArray[_arrayIndex];
+				_arrayIndex++;
 			}
 		}
-		MainText.text = currentText;
+		MainText.text = _currentText;
 	}
 
 	public void DisplayText(string text, Vector3 position)
 	{
 		gameObject.SetActive(true);
-		wholeText = text;
-		wholeTextArray = text.ToCharArray();
-		wholeTextTime = text.Length / charactersPerSecond;
-		timeElapsed = 0;
-		currentText = "";
-		MainText.text = currentText;
-		arrayIndex = 0;
-		charProgress = 0;
-		displayPosition = position;
+		_wholeTextArray = text.ToCharArray();
+		_wholeTextTime = text.Length / CharactersPerSecond;
+		_timeElapsed = 0;
+		_currentText = "";
+		MainText.text = _currentText;
+		_arrayIndex = 0;
+		_charProgress = 0;
+		_displayPosition = position;
 		UpdatePosition();
 	}
 	void UpdatePosition()
 	{
-		Vector2 screenPos = Camera.main.WorldToScreenPoint(displayPosition);
+		Vector2 screenPos = Camera.main.WorldToScreenPoint(_displayPosition);
 		screenPos.y += 200;
 		transform.position = screenPos;
 	}
